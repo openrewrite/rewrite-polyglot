@@ -27,6 +27,7 @@ import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.jgit.api.Git;
 import org.openrewrite.jgit.transport.URIish;
+import org.openrewrite.text.PlainTextParser;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -57,8 +58,6 @@ class OmniParserTest {
         mkdirs(repo.resolve("folder").toFile());
         touch(repo.resolve("folder/fileinfolder.xml"));
         touch(repo.resolve("newfile.xml"));
-        mkdirs(repo.resolve(".gradle").toFile());
-        touch(repo.resolve(".gradle/foo.yml"));
 
         touch(repo.resolve("pom.xml"));
         createSymLink(repo.resolve("symlink.xml").toFile(), "./newfile.xml");
@@ -75,6 +74,10 @@ class OmniParserTest {
             mkdirs(repo.resolve(".git/info").toFile());
             writeString(repo.resolve(".git/info/exclude"), "localexclude.xml");
         }
+
+        // Created after the initial commit, so that it stays untracked
+        mkdirs(repo.resolve(".gradle").toFile());
+        touch(repo.resolve(".gradle/foo.yml"));
 
         OmniParser parser = OmniParser.builder(OmniParser.defaultResourceParsers())
           .exclusions(List.of(Path.of("pom.xml")))
@@ -261,6 +264,72 @@ class OmniParserTest {
                 "untracked.xml",
                 separatorsToSystem("temp/data.xml")
         );
+    }
+
+    @Test
+    void trackedFilesUnderDefaultIgnoredDirectoryNamesAreAccepted() throws Exception {
+        initGit(repo);
+        touchWithParents(repo.resolve(".github/build/release.yml"));
+        touchWithParents(repo.resolve("docs/build/index.html"));
+        try (Git git = Git.open(repo.toFile())) {
+            git.add().addFilepattern(".github").addFilepattern("docs").call();
+            git.commit().setSign(false).setMessage("add tracked build directories").call();
+        }
+
+        assertThat(OmniParser.builder(OmniParser.defaultResourceParsers(), new PlainTextParser()).build().acceptedPaths(repo))
+          .extracting(p -> repo.relativize(p).toString())
+          .contains(
+            separatorsToSystem(".github/build/release.yml"),
+            separatorsToSystem("docs/build/index.html")
+          );
+    }
+
+    @Test
+    void untrackedDefaultIgnoredDirectoryWithoutGitIgnoreIsNotAccepted() throws Exception {
+        initGit(repo);
+        touchWithParents(repo.resolve("build/out.json"));
+
+        assertThat(OmniParser.builder(OmniParser.defaultResourceParsers()).build().acceptedPaths(repo))
+          .extracting(p -> repo.relativize(p).toString())
+          .doesNotContain(separatorsToSystem("build/out.json"));
+    }
+
+    @Test
+    void untrackedGitIgnoredDefaultIgnoredDirectoryIsNotAccepted() throws Exception {
+        initGit(repo);
+        writeString(repo.resolve(".gitignore"), "build/\n");
+        try (Git git = Git.open(repo.toFile())) {
+            git.add().addFilepattern(".gitignore").call();
+            git.commit().setSign(false).setMessage("add gitignore").call();
+        }
+        touchWithParents(repo.resolve("build/out.json"));
+
+        assertThat(OmniParser.builder(OmniParser.defaultResourceParsers()).build().acceptedPaths(repo))
+          .extracting(p -> repo.relativize(p).toString())
+          .doesNotContain(separatorsToSystem("build/out.json"));
+    }
+
+    @Test
+    void trackedNodeModulesIsNotAccepted() throws Exception {
+        initGit(repo);
+        touchWithParents(repo.resolve("node_modules/lib/package.json"));
+        touchWithParents(repo.resolve("web/node_modules/lib/index.js"));
+        try (Git git = Git.open(repo.toFile())) {
+            git.add().addFilepattern("node_modules").addFilepattern("web").call();
+            git.commit().setSign(false).setMessage("vendor dependencies").call();
+        }
+
+        assertThat(OmniParser.builder(OmniParser.defaultResourceParsers(), new PlainTextParser()).build().acceptedPaths(repo))
+          .extracting(p -> repo.relativize(p).toString())
+          .doesNotContain(
+            separatorsToSystem("node_modules/lib/package.json"),
+            separatorsToSystem("web/node_modules/lib/index.js")
+          );
+    }
+
+    private static void touchWithParents(Path file) throws Exception {
+        mkdirs(file.getParent().toFile(), true);
+        touch(file);
     }
 
     void initGit(Path repositoryPath) {
