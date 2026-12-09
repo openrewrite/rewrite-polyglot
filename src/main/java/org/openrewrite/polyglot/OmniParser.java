@@ -187,9 +187,13 @@ public class OmniParser implements Parser {
                     FileMode mode = workingTreeIterator.getEntryFileMode();
                     // Only treat as ignored if it matches gitignore AND is not tracked in the index
                     boolean isIgnored = workingTreeIterator.isEntryIgnored() && dirCacheIterator == null;
+                    String name = path.getFileName().toString();
                     if (mode.equals(FileMode.TREE) &&
                             !isExcluded(path, rootDir) &&
-                            !DEFAULT_IGNORED_DIRECTORIES.contains(path.getFileName().toString()) &&
+                            (!DEFAULT_IGNORED_DIRECTORIES.contains(name) ||
+                                    // A tracked directory holds source, whatever its name. A tracked
+                                    // node_modules is vendored dependencies, kept out of the LST.
+                                    dirCacheIterator != null && !".git".equals(name) && !"node_modules".equals(name)) &&
                             !isIgnored) {
                         walk.enterSubtree();
                     } else if ((mode.equals(FileMode.EXECUTABLE_FILE) || mode.equals(FileMode.REGULAR_FILE)) &&
