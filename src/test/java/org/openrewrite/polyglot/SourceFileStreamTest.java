@@ -48,10 +48,10 @@ class SourceFileStreamTest {
 
         assertThat(
           Stream.concat(
-              SourceFileStream.build("p1", groups::add).concat(p1Sources, 3),
-              SourceFileStream.build("p2", groups::add).concat(p2Sources, 3)
-            )
-            .reduce(0, (n, sourceFile) -> n + 1, Integer::sum)).isEqualTo(6);
+            SourceFileStream.build("p1", groups::add).concat(p1Sources, 3),
+            SourceFileStream.build("p2", groups::add).concat(p2Sources, 3)
+          )
+          .reduce(0, (n, sourceFile) -> n + 1, Integer::sum)).isEqualTo(6);
         assertThat(groups).containsExactly("p1", "p2");
     }
 

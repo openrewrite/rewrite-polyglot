@@ -39,9 +39,9 @@ public class RemoteException extends RuntimeException {
     private final boolean partialSuccess;
 
     RemoteException(String message,
-                    @Nullable String sanitizedStackTrace,
-                    String[] fixSuggestions,
-                    boolean partialSuccess) {
+      @Nullable String sanitizedStackTrace,
+      String[] fixSuggestions,
+      boolean partialSuccess) {
         super(message);
         this.sanitizedStackTrace = sanitizedStackTrace;
         this.fixSuggestions = new ArrayList<>(Arrays.asList(fixSuggestions));
@@ -89,10 +89,10 @@ public class RemoteException extends RuntimeException {
 
         public RemoteException build() {
             return new RemoteException(
-                    message,
-                    sanitizedStackTrace,
-                    fixSuggestions.toArray(new String[0]),
-                    partialSuccess);
+              message,
+              sanitizedStackTrace,
+              fixSuggestions.toArray(new String[0]),
+              partialSuccess);
         }
     }
 
@@ -102,7 +102,7 @@ public class RemoteException extends RuntimeException {
         int causeDepth = 0;
         for (Throwable tt = t; tt != null; tt = tt.getCause(), causeDepth++) {
             sanitized.add((causeDepth == 0 ? "" : "Caused by ") +
-                          tt.getClass().getName() + ": " + tt.getLocalizedMessage());
+              tt.getClass().getName() + ": " + tt.getLocalizedMessage());
             sanitizeStackElements(sanitized, tt.getStackTrace(), stackTracePrefixFilter);
         }
         return sanitized.toString();
@@ -113,7 +113,7 @@ public class RemoteException extends RuntimeException {
         for (StackTraceElement stackTraceElement : stackTraceElements) {
             String stackTraceClass = stackTraceElement.getClassName();
             if (stackTraceClass.startsWith("java.util.stream") ||
-                stackTraceClass.startsWith("java.net.Inet")) {
+              stackTraceClass.startsWith("java.net.Inet")) {
                 break;
             }
             for (String filter : stackTracePrefixFilter) {
@@ -140,9 +140,9 @@ public class RemoteException extends RuntimeException {
         }
         if (!fixSuggestions.isEmpty()) {
             String suggestions = fixSuggestions.stream()
-                    .map(s -> s.getBytes(UTF_8))
-                    .map(base64::encodeToString)
-                    .collect(joining(","));
+              .map(s -> s.getBytes(UTF_8))
+              .map(base64::encodeToString)
+              .collect(joining(","));
             builder.append(suggestions).append('\n');
         } else {
             builder.append("null").append('\n');
@@ -157,8 +157,8 @@ public class RemoteException extends RuntimeException {
         String message = new String(base64.decode(lines[0]), UTF_8);
         String stackTrace = "null".equals(lines[1]) ? null : new String(base64.decode(lines[1]), UTF_8);
         String[] suggestions = "null".equals(lines[2]) ?
-                new String[0] :
-                stream(lines[2].split(",")).map(s -> new String(base64.decode(s), UTF_8)).toArray(String[]::new);
+          new String[0] :
+          stream(lines[2].split(",")).map(s -> new String(base64.decode(s), UTF_8)).toArray(String[]::new);
         boolean partialSuccess = lines.length > 3 ? Boolean.parseBoolean(lines[3]) : false;
         return new RemoteException(message, stackTrace, suggestions, partialSuccess);
     }

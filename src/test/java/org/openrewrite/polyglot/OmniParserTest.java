@@ -102,7 +102,7 @@ class OmniParserTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {true, false})
+    @ValueSource(booleans = { true, false })
     void acceptedPathsWithUnnormalizedSearchDir(boolean gitRepo) throws Exception {
         touch(repo.resolve("file.xml"));
         mkdirs(repo.resolve("folder/subfolder").toFile());
@@ -195,7 +195,7 @@ class OmniParserTest {
     @ParameterizedTest
     @ValueSource(booleans = { true, false })
     void buildRootDiffersFromRepositoryRoot(boolean gitRepo) throws Exception {
-        if(gitRepo) {
+        if (gitRepo) {
             initGit(repo);
         }
         Path projectRoot = repo.resolve("project");
@@ -237,8 +237,8 @@ class OmniParserTest {
         OmniParser parser = OmniParser.builder(OmniParser.defaultResourceParsers()).build();
         List<Path> paths = parser.acceptedPaths(repo);
         assertThat(paths).extracting(p -> repo.relativize(p).toString()).contains(
-                "tracked.xml",
-                separatorsToSystem("config/settings.xml")
+          "tracked.xml",
+          separatorsToSystem("config/settings.xml")
         );
     }
 
@@ -261,8 +261,8 @@ class OmniParserTest {
         OmniParser parser = OmniParser.builder(OmniParser.defaultResourceParsers()).build();
         List<Path> paths = parser.acceptedPaths(repo);
         assertThat(paths).extracting(p -> repo.relativize(p).toString()).doesNotContain(
-                "untracked.xml",
-                separatorsToSystem("temp/data.xml")
+          "untracked.xml",
+          separatorsToSystem("temp/data.xml")
         );
     }
 
@@ -335,8 +335,8 @@ class OmniParserTest {
     void initGit(Path repositoryPath) {
         try (Git git = Git.init().setDirectory(repositoryPath.toFile()).call()) {
             git.remoteSetUrl().setRemoteName("origin").setRemoteUri(
-                new URIish().setHost("git@github.com").setPort(80)
-                  .setPath("acme/" + repositoryPath.getFileName() + ".git"))
+              new URIish().setHost("git@github.com").setPort(80)
+                .setPath("acme/" + repositoryPath.getFileName() + ".git"))
               .call();
             git.add().addFilepattern(".").call();
             git.commit().setSign(false).setMessage("init commit").call();

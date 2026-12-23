@@ -35,8 +35,8 @@ public class RemoteProgressBarSender implements ProgressBar {
 
     public RemoteProgressBarSender(@Nullable InetAddress address, int port) {
         String localhost = Files.exists(Paths.get("/.dockerenv")) ?
-                "host.docker.internal" :
-                "localhost";
+          "host.docker.internal" :
+          "localhost";
         try {
             this.socket = new DatagramSocket();
             this.port = port;

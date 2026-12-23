@@ -50,12 +50,12 @@ public final class SourceFileStream implements Stream<SourceFile> {
 
     public SourceFileStream concat(SourceFileStream sourceFileStream) {
         return new SourceFileStream(Stream.concat(delegate, sourceFileStream),
-                sourceFileStream.size + this.size, group, peekGroup);
+          sourceFileStream.size + this.size, group, peekGroup);
     }
 
     public SourceFileStream concat(Stream<SourceFile> sourceFileStream, int size) {
         return new SourceFileStream(Stream.concat(delegate, sourceFileStream),
-                size + this.size, group, peekGroup);
+          size + this.size, group, peekGroup);
     }
 
     public int size() {

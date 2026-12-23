@@ -124,7 +124,7 @@ class RemoteProgressMessage {
             for (int i = 0; i < messageBytes.length; index++) {
                 byte[] preamble = ("v2" + messageId + type.ordinal() + encodeIndex(index)).getBytes(UTF_8);
                 int packetMessageLength = Math.min(PACKET_LENGTH - preamble.length,
-                        Math.min(messageBytes.length - i, PACKET_LENGTH));
+                  Math.min(messageBytes.length - i, PACKET_LENGTH));
 
                 byte[] packetBytes = new byte[packetMessageLength + preamble.length];
                 System.arraycopy(preamble, 0, packetBytes, 0, preamble.length);
