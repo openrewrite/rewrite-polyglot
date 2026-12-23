@@ -89,8 +89,8 @@ class RemoteExceptionTest {
 
         String stackTrace = out.toString();
         assertThat(stackTrace)
-                .contains("org.openrewrite.polyglot.RemoteException: This is a bad thing")
-                .contains("java.lang.RuntimeException: boom")
-                .contains("org.openrewrite.polyglot.RemoteExceptionTest.printStackTrace");
+          .contains("org.openrewrite.polyglot.RemoteException: This is a bad thing")
+          .contains("java.lang.RuntimeException: boom")
+          .contains("org.openrewrite.polyglot.RemoteExceptionTest.printStackTrace");
     }
 }

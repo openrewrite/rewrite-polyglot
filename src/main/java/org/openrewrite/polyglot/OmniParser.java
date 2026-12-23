@@ -78,16 +78,16 @@ public class OmniParser implements Parser {
     };
 
     private static final Collection<String> DEFAULT_IGNORED_DIRECTORIES = new HashSet<>(asList(
-            "build",
-            "target",
-            "out",
-            ".gradle",
-            ".idea",
-            ".project",
-            "node_modules",
-            ".git",
-            ".metadata",
-            ".DS_Store"
+      "build",
+      "target",
+      "out",
+      ".gradle",
+      ".idea",
+      ".project",
+      "node_modules",
+      ".git",
+      ".metadata",
+      ".DS_Store"
     ));
 
     private final Collection<Path> exclusions;
@@ -123,16 +123,16 @@ public class OmniParser implements Parser {
             gradle.typeFactory(typeFactory);
         }
         return new ArrayList<>(asList(
-                new JsonParser(),
-                new XmlParser(),
-                new YamlParser(),
-                new PropertiesParser(),
-                new ProtoParser(),
-                new TomlParser(),
-                new DockerParser(),
-                HclParser.builder().build(),
-                groovy.build(),
-                gradle.build()
+          new JsonParser(),
+          new XmlParser(),
+          new YamlParser(),
+          new PropertiesParser(),
+          new ProtoParser(),
+          new TomlParser(),
+          new DockerParser(),
+          HclParser.builder().build(),
+          groovy.build(),
+          gradle.build()
         ));
     }
 
@@ -189,19 +189,19 @@ public class OmniParser implements Parser {
                     boolean isIgnored = workingTreeIterator.isEntryIgnored() && dirCacheIterator == null;
                     String name = path.getFileName().toString();
                     if (mode.equals(FileMode.TREE) &&
-                            !isExcluded(path, rootDir) &&
-                            (!DEFAULT_IGNORED_DIRECTORIES.contains(name) ||
-                                    // A tracked directory holds source, whatever its name. A tracked
-                                    // node_modules is vendored dependencies, kept out of the LST.
-                                    dirCacheIterator != null && !".git".equals(name) && !"node_modules".equals(name)) &&
-                            !isIgnored) {
+                      !isExcluded(path, rootDir) &&
+                      (!DEFAULT_IGNORED_DIRECTORIES.contains(name) ||
+                        // A tracked directory holds source, whatever its name. A tracked
+                        // node_modules is vendored dependencies, kept out of the LST.
+                        dirCacheIterator != null && !".git".equals(name) && !"node_modules".equals(name)) &&
+                      !isIgnored) {
                         walk.enterSubtree();
                     } else if ((mode.equals(FileMode.EXECUTABLE_FILE) || mode.equals(FileMode.REGULAR_FILE)) &&
-                            !isIgnored &&
-                            !isExcluded(path, rootDir) &&
-                            // Use getEntryLength() (stat-based) instead of getEntryContentLength()
-                            // which reads the entire file through jgit's filter pipeline.
-                            isWithinSizeThreshold(workingTreeIterator.getEntryLength())) {
+                      !isIgnored &&
+                      !isExcluded(path, rootDir) &&
+                      // Use getEntryLength() (stat-based) instead of getEntryContentLength()
+                      // which reads the entire file through jgit's filter pipeline.
+                      isWithinSizeThreshold(workingTreeIterator.getEntryLength())) {
                         for (Parser parser : parsers) {
                             if (parser.accept(path)) {
                                 accepted.add(path);
@@ -219,24 +219,24 @@ public class OmniParser implements Parser {
                 // root is walked at its real path and each visited path is reported under the root as
                 // given. A symlinked searchDir below the root is not followed, like any nested symlink.
                 boolean followRoot = normalizedSearchDir.equals(rootDir.normalize()) &&
-                                     Files.isSymbolicLink(normalizedSearchDir);
+                  Files.isSymbolicLink(normalizedSearchDir);
                 Path start = followRoot ? normalizedSearchDir.toRealPath() : normalizedSearchDir;
                 Files.walkFileTree(start, new SimpleFileVisitor<Path>() {
                     @Override
                     public FileVisitResult preVisitDirectory(Path visited, BasicFileAttributes attrs) {
                         Path dir = underSearchDir(visited);
                         return isExcluded(dir, rootDir) ||
-                                isIgnoredDirectory(dir, normalizedSearchDir) ?
-                                FileVisitResult.SKIP_SUBTREE :
-                                FileVisitResult.CONTINUE;
+                          isIgnoredDirectory(dir, normalizedSearchDir) ?
+                          FileVisitResult.SKIP_SUBTREE :
+                          FileVisitResult.CONTINUE;
                     }
 
                     @Override
                     public FileVisitResult visitFile(Path visited, BasicFileAttributes attrs) {
                         Path file = underSearchDir(visited);
                         if (!attrs.isOther() && !attrs.isSymbolicLink() &&
-                                !isExcluded(file, rootDir) &&
-                                isWithinSizeThreshold(attrs.size())
+                          !isExcluded(file, rootDir) &&
+                          isWithinSizeThreshold(attrs.size())
                         ) {
                             for (Parser parser : parsers) {
                                 if (parser.accept(file)) {
@@ -271,19 +271,19 @@ public class OmniParser implements Parser {
 
     @Override
     public Stream<SourceFile> parseInputs(Iterable<Input> sources, @Nullable Path relativeTo,
-                                          ExecutionContext ctx) {
+      ExecutionContext ctx) {
         // Group inputs by parser so that source files which need to be parsed together are.
         // e.g.: Two java classes which reference each other must be passed into JavaParser together
         Map<Parser, List<Input>> parserToInputs = StreamSupport.stream(sources.spliterator(), false)
-                .collect(groupingBy(input -> {
-                    Path path = input.getPath();
-                    for (Parser parser : parsers) {
-                        if (parser.accept(path)) {
-                            return parser;
-                        }
-                    }
-                    return NOOP_PARSER;
-                }));
+          .collect(groupingBy(input -> {
+              Path path = input.getPath();
+              for (Parser parser : parsers) {
+                  if (parser.accept(path)) {
+                      return parser;
+                  }
+              }
+              return NOOP_PARSER;
+          }));
 
         Stream<SourceFile> result = Stream.empty();
         for (Map.Entry<Parser, List<Input>> entry : parserToInputs.entrySet()) {
@@ -379,8 +379,8 @@ public class OmniParser implements Parser {
 
         public Builder exclusionMatchers(Path basePath, Iterable<String> exclusions) {
             return exclusionMatchers(StreamSupport.stream(exclusions.spliterator(), false)
-                    .map(o -> basePath.getFileSystem().getPathMatcher("glob:" + o))
-                    .collect(toList()));
+              .map(o -> basePath.getFileSystem().getPathMatcher("glob:" + o))
+              .collect(toList()));
         }
 
         public Builder sizeThresholdMb(int sizeThresholdMb) {
